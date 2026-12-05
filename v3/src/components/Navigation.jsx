@@ -26,7 +26,7 @@ const Navigation = ({ activeSection }) => {
       className="fixed top-0 left-0 right-0 z-40 px-4 pt-4 md:px-6"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="rounded-2xl border border-rose-soft/15 bg-cosmic-darker/70 backdrop-blur-xl">
+        <div className="rounded-2xl border border-rose-soft/15 bg-cosmic-darker/80 backdrop-blur-md">
           <div className="flex items-center justify-between px-4 py-3 md:px-6">
             <motion.button
               onClick={() => scrollToSection('hero')}
