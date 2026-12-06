@@ -64,7 +64,7 @@ const PROJECTS = [
   },
   {
     title: 'Image Organizer',
-    description: 'Sorts photo collections with local vision models (qwen2.5-vl). A job queue walks the set, tags each image with mood and scene, and files it. Runs entirely offline, no cloud, no API calls.',
+    description: 'Sorts photo collections with local vision models (lfm3-vl-2b). A job queue walks the set, tags each image with mood and scene, and files it. Runs entirely offline, no cloud, no API calls.',
     tech: ['Python', 'Electron', 'Llama.cpp'],
     status: 'private',
     image: '/wallsort.png',
