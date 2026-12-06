@@ -7,7 +7,7 @@ import VSCodeButton from './components/VSCodeButton';
 import VSCodeExplorer from './components/VSCodeExplorer';
 
 import Hero from './sections/Hero';
-import Now from './sections/Now';
+// import Now from './sections/Now';
 import Journey from './sections/Journey';
 import Projects from './sections/Projects';
 import About from './sections/About';
@@ -31,7 +31,7 @@ const App = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['hero', 'now', 'journey', 'projects', 'about', 'contact'];
+      const sections = ['hero', /* 'now', */ 'journey', 'projects', 'about', 'contact'];
       const scrollPosition = window.scrollY + window.innerHeight / 3;
       
       for (const sectionId of sections) {
@@ -69,7 +69,7 @@ const App = () => {
       
       <main className="relative z-10">
         <Hero />
-        <Now />
+        {/* <Now /> */}
         <Journey />
         <Projects />
         <About />

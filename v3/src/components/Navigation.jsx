@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 const Navigation = ({ activeSection }) => {
   const navItems = [
     { id: 'hero', label: 'Home' },
-    { id: 'now', label: 'Now' },
+    // { id: 'now', label: 'Now' },
     { id: 'journey', label: 'Journey' },
     { id: 'projects', label: 'Projects' },
     { id: 'about', label: 'About' },
