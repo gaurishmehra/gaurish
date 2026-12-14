@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import FluidBackground from './components/FluidBackground';
+import PaperBackground from './components/PaperBackground';
+import CoffeeBackground from './components/CoffeeBackground';
 import Navigation from './components/Navigation';
 import VSCodeButton from './components/VSCodeButton';
 import VSCodeExplorer from './components/VSCodeExplorer';
@@ -51,8 +52,9 @@ const App = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-cosmic-black text-star-white noise-overlay">
-      <FluidBackground />
+    <div className="min-h-screen bg-paper text-ink noise-overlay">
+      <PaperBackground />
+      <CoffeeBackground />
       
       {!isMobile && (
         <>
@@ -76,16 +78,16 @@ const App = () => {
         <Contact />
       </main>
       
-      <footer className="relative z-10 pt-10 pb-24 text-center md:pb-16">
+      <footer className="relative z-10 border-t border-line pt-10 pb-16 text-center">
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-star-dim text-sm font-mono"
+          className="text-ink-muted text-sm"
         >
-          <p className="mb-2">Built with care in 2026</p>
-          <p className="text-xs">
-            <span className="text-rose-soft">v3</span>  The Constellation Era
+          <p className="mb-2">Built by hand, 2026</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em]">
+            <span className="text-coffee">v3</span>  paper and ink
           </p>
         </motion.div>
       </footer>

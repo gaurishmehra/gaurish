@@ -137,27 +137,27 @@ const StarImpact = ({ side, big }) => {
               transform: `rotate(${tailAngle}deg)`,
               transformOrigin: '0 50%',
               background:
-                'linear-gradient(to right, rgba(245,240,248,0.85), rgba(232,180,200,0.45) 40%, rgba(232,180,200,0) 100%)',
+                'linear-gradient(to right, rgb(var(--ink) / 0.55), rgb(var(--coffee) / 0.4) 45%, rgb(var(--coffee) / 0) 100%)',
             }}
           />
-          <span className="absolute left-0 top-0 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-star-white shadow-[0_0_14px_5px_rgba(232,180,200,0.7)]" />
+          <span className="absolute left-0 top-0 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow-[0_0_10px_3px_rgb(var(--coffee)/0.35)]" />
         </motion.div>
       </motion.div>
 
       <motion.span
-        className="absolute left-0 top-0 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-soft"
+        className="absolute left-0 top-0 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-coffee"
         initial={{ scale: 0.3, opacity: 0 }}
         animate={{ scale: [0.3, 2.4 * scale], opacity: [0.75, 0] }}
         transition={{ duration: 0.62, delay: 0.5, ease: 'easeOut' }}
       />
       <motion.span
-        className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-rose-soft/70"
+        className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-coffee/70"
         initial={{ scale: 0.2, opacity: 0 }}
         animate={{ scale: [0.2, 1.9 * scale], opacity: [0.9, 0] }}
         transition={{ duration: 0.75, delay: 0.5, ease: 'easeOut' }}
       />
       <motion.span
-        className="absolute left-0 top-0 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-nebula-light/60"
+        className="absolute left-0 top-0 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink-ghost/60"
         initial={{ scale: 0.15, opacity: 0 }}
         animate={{ scale: [0.15, 1.7 * scale], opacity: [0.55, 0] }}
         transition={{ duration: 0.9, delay: 0.6, ease: 'easeOut' }}
@@ -166,7 +166,7 @@ const StarImpact = ({ side, big }) => {
       {SHARDS.map((shard, i) => (
         <motion.span
           key={i}
-          className="absolute left-0 top-0 rounded-full bg-star-white"
+          className="absolute left-0 top-0 rounded-full bg-ink"
           style={{ width: shard.size, height: shard.size, marginLeft: -shard.size / 2, marginTop: -shard.size / 2 }}
           initial={{ x: 0, y: 0, opacity: 0, scale: 0.6 }}
           animate={{ x: shard.x * scale, y: shard.y * scale, opacity: [0.95, 0.95, 0], scale: [1, 1, 0.2] }}
@@ -188,13 +188,13 @@ const StarLaunch = ({ side, big }) => {
     <div className="absolute left-0 top-0" aria-hidden="true">
       {/* the point the card collapses into */}
       <motion.span
-        className="absolute left-0 top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-soft/80 blur-[2px]"
+        className="absolute left-0 top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-coffee/80 blur-[2px]"
         initial={{ scale: 0.15, opacity: 0 }}
         animate={{ scale: [0.15, 1.05 * scale, 0.35], opacity: [0, 0.95, 0] }}
         transition={{ duration: 0.5, delay: 0.16, times: [0, 0.4, 1], ease: 'easeOut' }}
       />
       <motion.span
-        className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-rose-soft/60"
+        className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-coffee/60"
         initial={{ scale: 0.1, opacity: 0 }}
         animate={{ scale: [0.1, 1.1 * scale], opacity: [0, 0.7, 0] }}
         transition={{ duration: 0.55, delay: 0.2, times: [0, 0.35, 1], ease: 'easeOut' }}
@@ -219,10 +219,10 @@ const StarLaunch = ({ side, big }) => {
               transform: `rotate(${backToNode}deg)`,
               transformOrigin: '0 50%',
               background:
-                'linear-gradient(to right, rgba(245,240,248,0.9), rgba(232,180,200,0.5) 45%, rgba(232,180,200,0) 100%)',
+                'linear-gradient(to right, rgb(var(--ink) / 0.6), rgb(var(--coffee) / 0.45) 45%, rgb(var(--coffee) / 0) 100%)',
             }}
           />
-          <span className="absolute left-0 top-0 h-[8px] w-[8px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-star-white shadow-[0_0_16px_6px_rgba(232,180,200,0.75)]" />
+          <span className="absolute left-0 top-0 h-[8px] w-[8px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow-[0_0_12px_4px_rgb(var(--coffee)/0.4)]" />
         </motion.div>
       </motion.div>
     </div>
@@ -278,36 +278,36 @@ const Milestone = ({ milestone, index }) => {
           initial={{ opacity: 0, y: 26, x: side * -18, scale: 0.985, scaleX: 1, scaleY: 1, rotate: 0 }}
           animate={cardState}
           transition={cardTransition}
-          className={`glass-card rounded-xl p-5 md:p-6 ${originClass} ${
-            milestone.isCurrent ? 'border-rose-soft/30 rose-glow' : ''
+          className={`paper-card rounded-xl p-5 md:p-6 ${originClass} ${
+            milestone.isCurrent ? 'border-coffee/30' : ''
           }`}
         >
           <div className="flex items-center gap-3 mb-2">
-            <span className="font-mono text-rose-soft text-sm">{milestone.year}</span>
-            <span className="text-star-muted text-xs">Age {milestone.age}</span>
+            <span className="font-mono text-coffee text-sm">{milestone.year}</span>
+            <span className="text-ink-muted text-xs">Age {milestone.age}</span>
             {milestone.isCurrent && (
-              <span className="px-2 py-0.5 rounded-full bg-rose-soft/20 text-rose-soft text-xs">
+              <span className="px-2 py-0.5 rounded-full bg-coffee/10 text-coffee text-xs">
                 Now
               </span>
             )}
           </div>
-          <h3 className="font-display text-xl text-star-white mb-2">
+          <h3 className="font-display text-xl text-ink mb-2">
             {milestone.title}
           </h3>
-          <p className="text-star-muted text-sm mb-3">
+          <p className="text-ink-muted text-sm mb-3">
             {milestone.description}
           </p>
           <div className={`flex flex-wrap gap-1.5 ${index % 2 === 0 ? 'md:justify-end' : ''}`}>
             {milestone.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-nebula-light/20 bg-cosmic-muted/70 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-star-muted"
+                className="rounded-full border border-line bg-paper-tint/60 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink-muted"
               >
                 {tag}
               </span>
             ))}
           </div>
-          <span className="mt-3 block text-xs font-mono text-nebula-light">
+          <span className="mt-3 block text-xs font-mono text-ink-ghost">
             {milestone.highlight}
           </span>
         </motion.div>
@@ -315,17 +315,17 @@ const Milestone = ({ milestone, index }) => {
 
       <div className="pointer-events-none absolute left-4 top-6 z-30 md:left-1/2 md:top-1/2">
         <motion.span
-          className="absolute left-0 top-0 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose-soft/80 bg-cosmic-dark"
+          className="absolute left-0 top-0 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-coffee/80 bg-paper-card"
           animate={
             struck && milestone.isCurrent
               ? {
                   boxShadow: [
-                    '0 0 0 rgba(232,180,200,0)',
-                    '0 0 20px 6px rgba(232,180,200,0.5)',
-                    '0 0 10px 2px rgba(232,180,200,0.35)',
+                    '0 0 0 rgba(122,74,43,0)',
+                    '0 0 18px 5px rgba(122,74,43,0.35)',
+                    '0 0 10px 2px rgba(122,74,43,0.22)',
                   ],
                 }
-              : { boxShadow: '0 0 0 rgba(232,180,200,0)' }
+              : { boxShadow: '0 0 0 rgba(122,74,43,0)' }
           }
           transition={{ duration: 1.2, delay: inView ? 0.55 : 0, times: [0, 0.35, 1] }}
         />
@@ -346,7 +346,7 @@ const Journey = () => {
   const railFill = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
 
   return (
-    <section id="journey" className="section-padding relative">
+    <section id="journey" className="section-padding relative border-t border-line/70">
       <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -355,10 +355,10 @@ const Journey = () => {
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
-          <h2 className="font-display text-4xl md:text-5xl mb-4 text-star-white">
+          <h2 className="mb-4 font-display text-[2rem] text-ink md:text-[2.6rem]">
             The Journey
           </h2>
-          <p className="text-star-muted text-lg max-w-2xl mx-auto">
+          <p className="text-ink-muted text-lg max-w-2xl mx-auto">
             Eleven to eighteen. Every chapter built on the one before it.
           </p>
         </motion.div>
@@ -366,11 +366,11 @@ const Journey = () => {
         <div className="relative max-w-4xl mx-auto">
           <div
             ref={railRef}
-            className="pointer-events-none absolute left-4 top-0 bottom-0 z-[5] w-[2px] overflow-hidden rounded-full bg-gradient-to-b from-transparent via-rose-soft/40 to-transparent shadow-[0_0_10px_rgba(232,180,200,0.18)] md:left-1/2 md:-translate-x-1/2"
+            className="pointer-events-none absolute left-4 top-0 bottom-0 z-[5] w-[4px] rounded-full bg-coffee md:left-1/2 md:w-[6px] md:-translate-x-1/2"
           >
             <motion.div
               style={reduceMotion ? undefined : { scaleY: railFill }}
-              className="h-full w-full origin-top rounded-full bg-gradient-to-b from-rose-soft/90 via-rose-soft/50 to-nebula-light/40"
+              className="h-full w-full origin-top rounded-full bg-ink"
             />
           </div>
 
@@ -385,7 +385,7 @@ const Journey = () => {
           viewport={{ once: true }}
           className="text-center mt-16"
         >
-          <p className="text-star-muted font-mono text-sm">
+          <p className="text-ink-muted font-mono text-sm">
             The story continues...
           </p>
         </motion.div>

@@ -1,116 +1,208 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowDown, Github, Twitter } from 'lucide-react';
-import BlackHoleVisual from '../components/BlackHoleVisual';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import LaptopReveal from '../components/LaptopReveal';
+
+/**
+ * Hero
+ *
+ * The laptop opens as a cover: its stage starts pinned over the whole window,
+ * so the display genuinely fills the screen while the lid comes up. Once the
+ * lid is on its way the stage's box is eased down into the slot it keeps in
+ * the hero — every frame against the live slot rect, because fonts and layout
+ * can still move it mid-flight, and a snapshot would land the machine
+ * somewhere the page has since left. The slot is reserved from the first paint
+ * so nothing shifts when the stage lands.
+ */
+
+const SETTLE_MS = 2200;
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const Hero = () => {
-  const socialLinks = [
-    { icon: Github, href: 'https://github.com/gaurishmehra', label: 'GitHub' },
-    { icon: Twitter, href: 'https://x.com/gaurishmehra', label: 'X' },
-  ];
+  const reduceMotion = useReducedMotion();
+  const slotRef = useRef(null);
+  const stageRef = useRef(null);
+  const macRef = useRef(null);
+  /* fullscreen from the very first paint — the closed machine must never be
+     seen at its settled size. Small screens and reduced motion skip the
+     intro and render the settled page straight away. */
+  const [mode, setMode] = useState(() => {
+    if (typeof window === 'undefined') return 'flow';
+    const smallScreen = window.innerWidth < 768;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return smallScreen || reduced || !window.ResizeObserver ? 'done' : 'fullscreen';
+  });
+  const [box, setBox] = useState(() =>
+    typeof window === 'undefined' ? null : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }
+  );
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  useLayoutEffect(() => {
+    if (mode !== 'fullscreen') return;
+    window.scrollTo(0, 0);
+    document.documentElement.dataset.reveal = 'pending';
+    document.body.style.overflow = 'hidden';
+  }, []);
+
+  /* start the settle as soon as the lid is on its way, in parallel with it */
+  useEffect(() => {
+    if (mode !== 'fullscreen') return undefined;
+
+    let raf = 0;
+    const start = performance.now();
+    const tick = () => {
+      const el = macRef.current;
+      const p = el && typeof el.progress === 'number' ? el.progress : 0;
+      if (p >= 0.1 || performance.now() - start > 4200) {
+        setMode('settling');
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [mode]);
+
+  /* ease the box from fullscreen down into the slot, tracking the live rect */
+  useEffect(() => {
+    if (mode !== 'settling') return undefined;
+
+    const stage = stageRef.current;
+    const slot = slotRef.current;
+    if (!stage || !slot) {
+      finish();
+      return undefined;
     }
+
+    const from = stage.getBoundingClientRect();
+    const t0 = performance.now();
+    let raf = 0;
+
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / SETTLE_MS);
+      const k = easeInOut(t);
+      const to = slot.getBoundingClientRect();
+      const lerp = (a, b) => a + (b - a) * k;
+      stage.style.left = `${lerp(from.left, to.left)}px`;
+      stage.style.top = `${lerp(from.top, to.top)}px`;
+      stage.style.width = `${lerp(from.width, to.width)}px`;
+      stage.style.height = `${lerp(from.height, to.height)}px`;
+
+      if (t >= 1) {
+        /* land exactly where the flow will put it, then let go */
+        stage.style.left = `${to.left}px`;
+        stage.style.top = `${to.top}px`;
+        stage.style.width = `${to.width}px`;
+        stage.style.height = `${to.height}px`;
+        finish();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    const safety = setTimeout(finish, SETTLE_MS + 900);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(safety);
+    };
+  }, [mode]);
+
+  const finish = () => {
+    document.body.style.overflow = '';
+    document.documentElement.dataset.reveal = 'done';
+    window.dispatchEvent(new CustomEvent('reveal:settled'));
+    setMode('done');
   };
 
+  /* the loop's inline geometry is only safe to drop once the re-render has
+     put the stage back in flow — clear it any earlier and the still-fixed
+     element falls back to 100vw/100vh for a frame: one flash of the machine
+     at fullscreen size right before it lands */
+  useLayoutEffect(() => {
+    if (mode !== 'done') return;
+    const stage = stageRef.current;
+    if (stage) {
+      stage.style.left = '';
+      stage.style.top = '';
+      stage.style.width = '';
+      stage.style.height = '';
+    }
+  }, [mode]);
+
+  useEffect(() => () => { document.body.style.overflow = ''; }, []);
+
+  const landed = mode === 'done';
+
+  const rise = (extra = 0) =>
+    reduceMotion
+      ? { initial: false, animate: { opacity: 1, y: 0 } }
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: landed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+          transition: { duration: 0.7, delay: 0.05 + extra, ease: [0.22, 1, 0.36, 1] },
+        };
+
+  const stageClass = mode === 'flow' || mode === 'done' ? 'h-full w-full' : 'laptop-stage-fixed';
+
+  const stageStyle =
+    box && mode === 'fullscreen'
+      ? {
+          '--fx': `${box.x}px`,
+          '--fy': `${box.y}px`,
+          '--fw': `${box.w}px`,
+          '--fh': `${box.h}px`,
+        }
+      : undefined;
+
   return (
-    <section id="hero" className="relative flex min-h-screen items-center overflow-hidden py-20 md:py-16">
-      <div className="section-container relative z-10 w-full">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div className="text-left">
-            <motion.div
-              className="mb-6 inline-flex items-center gap-2 rounded-full bg-cosmic-dark/75 px-4 py-2 text-xs font-mono uppercase tracking-[0.18em] text-rose-soft"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-rose-soft shadow-[0_0_10px_rgba(232,180,200,0.6)]" />
-              Live in Orbit
-            </motion.div>
+    <section id="hero" className="relative flex min-h-screen flex-col pt-24 pb-12 md:pt-32 md:pb-16">
+      <div className="section-container my-auto">
+        <div className="mx-auto max-w-[36rem] text-center">
+          <motion.h1
+            {...rise(0)}
+            className="font-display text-[2.2rem] leading-[1.1] tracking-[-0.015em] text-ink sm:text-[2.7rem] md:text-[3.05rem]"
+          >
+            What do you do when something you want doesn&apos;t exist?
+          </motion.h1>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              className="font-display text-6xl leading-[0.95] text-star-white sm:text-7xl lg:text-8xl"
-            >
-              <span className="block">Gaurish</span>
-              <span className="block gradient-text">Mehra</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="mt-6 max-w-xl text-lg text-star-dim md:text-xl"
-            >
-              Developer. Student. Builder.
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
-              className="mt-3 max-w-xl text-star-muted"
-            >
-              18, from India. I design and build thoughtful software, with a soft spot for open source and systems integration.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.5 }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <button
-                onClick={() => scrollToSection('projects')}
-                className="rounded-full bg-rose-soft/15 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-rose-soft transition-colors hover:bg-rose-soft/25"
-              >
-                View Projects
-              </button>
-              {socialLinks.map(({ icon: Icon, href, label }) => (
-                <motion.a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-cosmic-dark/70 p-3 text-star-dim transition-colors hover:text-rose-soft"
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label={label}
-                >
-                  <Icon size={18} />
-                </motion.a>
-              ))}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.1, duration: 0.7 }}
-              className="mt-10 inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-star-muted"
-            >
-              <motion.span
-                animate={{ y: [0, 4, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <ArrowDown size={14} />
-              </motion.span>
-              Scroll for the full story
-            </motion.div>
-          </div>
+          <motion.p
+            {...rise(0.08)}
+            className="mx-auto mt-6 max-w-[46ch] text-[16.5px] leading-[1.65] text-ink-soft md:text-[17.5px]"
+          >
+            I build it. The hardware that fought me, I won. Everything here runs daily, on
+            machines I own.
+          </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="relative mx-auto h-[320px] w-full max-w-[560px] sm:h-[400px] lg:h-[500px]"
+            {...rise(0.16)}
+            className="mt-7 flex flex-wrap items-center justify-center gap-x-1 gap-y-2"
           >
-            <BlackHoleVisual />
+            <a href="#projects" className="btn-solid">
+              See the projects
+            </a>
+            <a href="#journey" className="btn-quiet">
+              Read the journey
+            </a>
           </motion.div>
+        </div>
+
+        {/* full-bleed: the section container would otherwise cap the machine
+            no matter how wide the window gets */}
+        <div className="relative mt-2 w-screen mx-[calc(50%-50vw)] md:mt-4">
+          {/* sized to the screen: the height left under the copy sets the
+              width, a floor keeps it from collapsing on short windows — but
+              the window's own width always caps it, so a phone can never
+              overflow */}
+          <div
+            ref={slotRef}
+            className="mx-auto aspect-[16/9]"
+            style={{ width: 'min(96vw, max((100svh - 560px) * 16 / 9, 480px), 2100px)' }}
+          >
+            <div ref={stageRef} className={stageClass} style={stageStyle}>
+              <div className="laptop-frame h-full w-full">
+                <LaptopReveal ref={macRef} />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

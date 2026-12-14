@@ -7,54 +7,41 @@ export default {
   theme: {
     extend: {
       colors: {
-        cosmic: {
-          black: '#050508',
-          darker: '#0a0a0f',
-          dark: '#0f0f14',
-          muted: '#1a1a22',
+        /* RGB channel triples defined in global.css (:root + dark theme).
+           Channel form keeps the /opacity modifiers working. */
+        paper: {
+          DEFAULT: 'rgb(var(--paper) / <alpha-value>)',
+          warm: 'rgb(var(--paper-warm) / <alpha-value>)',
+          sunk: 'rgb(var(--paper-sunk) / <alpha-value>)',
+          tint: 'rgb(var(--paper-tint) / <alpha-value>)',
+          card: 'rgb(var(--paper-card) / <alpha-value>)',
         },
-        rose: {
-          soft: '#e8b4c8',
-          muted: '#d4a0b8',
-          deep: '#c48b9f',
+        /* Reading ink. Never pure black. */
+        ink: {
+          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+          soft: 'rgb(var(--ink-soft) / <alpha-value>)',
+          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
+          ghost: 'rgb(var(--ink-ghost) / <alpha-value>)',
         },
-        nebula: {
-          purple: '#4a3a5c',
-          deep: '#2d2438',
-          light: '#6b5a7d',
-        },
-        star: {
-          white: '#f5f0f8',
-          dim: '#c9c4d0',
-          muted: '#8a8690',
-        },
-        cream: {
-          50: '#fdfcf8',
-          100: '#f5f1e8',
-          200: '#ebe4d6',
-          300: '#ddd4c0',
-        },
-        earth: {
-          900: '#0f0c09',
-          800: '#1a1410',
-          700: '#2a211a',
-          600: '#3d2f26',
-        },
-        rust: {
-          400: '#e87d54',
-          500: '#d4653b',
-          600: '#b3502e',
+        /* The one accent: coffee, not orange. */
+        coffee: {
+          DEFAULT: 'rgb(var(--coffee) / <alpha-value>)',
+          deep: 'rgb(var(--coffee-deep) / <alpha-value>)',
+          soft: 'rgb(var(--coffee-soft) / <alpha-value>)',
+          wash: 'rgb(var(--coffee-wash) / <alpha-value>)',
         },
         gold: {
-          300: '#e8d5a3',
-          400: '#d4b896',
-          500: '#c9a959',
+          DEFAULT: 'rgb(var(--gold) / <alpha-value>)',
+          soft: 'rgb(var(--gold-soft) / <alpha-value>)',
         },
-        ink: {
-          light: '#8b7e6a',
-          DEFAULT: '#4a3f35',
-          dark: '#1a1410',
-        }
+        moss: {
+          DEFAULT: 'rgb(var(--moss) / <alpha-value>)',
+          wash: 'rgb(var(--moss-wash) / <alpha-value>)',
+        },
+        line: {
+          DEFAULT: 'rgb(var(--line) / <alpha-value>)',
+          strong: 'rgb(var(--line-strong) / <alpha-value>)',
+        },
       },
       fontFamily: {
         display: ['Playfair Display', 'Georgia', 'serif'],
@@ -65,28 +52,23 @@ export default {
         '18': '4.5rem',
         '22': '5.5rem',
       },
+      maxWidth: {
+        sheet: '72rem',
+        prose: '34rem',
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(28, 24, 21, 0.04), 0 10px 26px -18px rgba(60, 45, 30, 0.28)',
+        lift: '0 2px 4px rgba(28, 24, 21, 0.05), 0 18px 40px -22px rgba(60, 45, 30, 0.32)',
+        device: '0 2px 3px rgba(28, 24, 21, 0.06), 0 34px 60px -32px rgba(60, 45, 30, 0.38)',
+      },
       animation: {
-        'grain': 'grain 8s steps(10) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'spin-slow': 'spin 20s linear infinite',
+        'float': 'float 7s ease-in-out infinite',
       },
       keyframes: {
-        grain: {
-          '0%, 100%': { transform: 'translate(0, 0)' },
-          '10%': { transform: 'translate(-5%, -10%)' },
-          '20%': { transform: 'translate(-15%, 5%)' },
-          '30%': { transform: 'translate(7%, -25%)' },
-          '40%': { transform: 'translate(-5%, 25%)' },
-          '50%': { transform: 'translate(-15%, 10%)' },
-          '60%': { transform: 'translate(15%, 0%)' },
-          '70%': { transform: 'translate(0%, 15%)' },
-          '80%': { transform: 'translate(3%, 35%)' },
-          '90%': { transform: 'translate(-10%, 10%)' },
-        },
         float: {
-          '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
-          '50%': { transform: 'translateY(-20px) rotate(2deg)' },
-        }
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-6px)' },
+        },
       },
     },
   },

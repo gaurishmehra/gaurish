@@ -74,9 +74,9 @@ const PROJECTS = [
 
 const getStatusInfo = (status) => {
   const statusMap = {
-    active: { label: 'In Progress', color: 'text-rose-soft', bg: 'bg-rose-soft/10', icon: Sparkles },
-    open: { label: 'Open Source', color: 'text-green-400', bg: 'bg-green-400/10', icon: Github },
-    private: { label: 'Private', color: 'text-star-muted', bg: 'bg-star-muted/10', icon: Lock },
+    active: { label: 'In Progress', color: 'text-coffee', bg: 'bg-coffee/10', icon: Sparkles },
+    open: { label: 'Open Source', color: 'text-moss', bg: 'bg-moss-wash', icon: Github },
+    private: { label: 'Private', color: 'text-ink-muted', bg: 'bg-ink-muted/10', icon: Lock },
   };
   return statusMap[status] || statusMap.private;
 };
@@ -102,7 +102,7 @@ const ProjectCover = ({ project, parallax }) => {
 
   if (project.phone && shots.length === 1) {
     return (
-      <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl border border-rose-soft/15 bg-cosmic-dark">
+      <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl border border-line bg-paper-tint/50">
         <img
           src={shots[0].src}
           alt=""
@@ -110,9 +110,9 @@ const ProjectCover = ({ project, parallax }) => {
           className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-cosmic-black/70 via-cosmic-black/20 to-cosmic-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-paper/85 via-paper/55 to-paper/75" />
         <div className="absolute inset-0 flex items-center justify-center p-3">
-          <div className="relative h-full overflow-hidden rounded-lg border border-rose-soft/20 shadow-[0_12px_32px_rgba(5,5,8,0.65)]">
+          <div className="relative h-full overflow-hidden rounded-lg border border-line shadow-[0_10px_26px_-12px_rgba(60,45,30,0.45)]">
             <img
               src={shots[0].src}
               alt={shots[0].alt}
@@ -131,7 +131,7 @@ const ProjectCover = ({ project, parallax }) => {
         {shots.map((shot) => (
           <div
             key={shot.src}
-            className="relative aspect-[46/100] flex-1 overflow-hidden rounded-xl border border-rose-soft/15 bg-cosmic-dark"
+            className="relative aspect-[46/100] flex-1 overflow-hidden rounded-xl border border-line bg-paper-tint/50"
           >
             <motion.div style={{ y: parallax, scale: 1.12 }} className="h-full w-full">
               <img
@@ -148,7 +148,7 @@ const ProjectCover = ({ project, parallax }) => {
   }
 
   return (
-    <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl border border-rose-soft/15 bg-cosmic-dark">
+    <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl border border-line bg-paper-tint/50">
       <motion.div style={{ y: parallax, scale: 1.12 }} className="h-full w-full">
         <img
           src={shots[0].src}
@@ -197,8 +197,8 @@ const ProjectCard = ({ project, index, deal, cardRef }) => {
     <motion.article
       ref={cardRef}
       style={dealStyle}
-      className={`group glass-card rounded-2xl p-4 sm:p-5 md:p-6 self-center ${
-        project.highlight ? 'border-rose-soft/25' : ''
+      className={`group paper-card rounded-2xl p-4 sm:p-5 md:p-6 self-center ${
+        project.highlight ? 'border-coffee/25' : ''
       }`}
     >
       <ProjectCover project={project} parallax={reduceMotion ? 0 : parallax} />
@@ -209,7 +209,7 @@ const ProjectCard = ({ project, index, deal, cardRef }) => {
           {statusInfo.label}
         </span>
         {project.highlight && (
-          <span className="text-rose-soft text-xs font-mono uppercase tracking-wider">
+          <span className="text-coffee text-xs font-mono uppercase tracking-wider">
             {project.highlight}
           </span>
         )}
@@ -218,7 +218,7 @@ const ProjectCard = ({ project, index, deal, cardRef }) => {
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto text-star-muted hover:text-rose-soft transition-colors"
+            className="ml-auto text-ink-muted hover:text-coffee transition-colors"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             aria-label={`${project.title} external link`}
@@ -228,11 +228,11 @@ const ProjectCard = ({ project, index, deal, cardRef }) => {
         )}
       </div>
 
-      <h3 className="font-display text-xl text-star-white mb-2 group-hover:text-rose-soft transition-colors">
+      <h3 className="font-display text-xl text-ink mb-2 group-hover:text-coffee transition-colors">
         {project.title}
       </h3>
 
-      <p className="text-star-muted text-sm leading-relaxed mb-4">
+      <p className="text-ink-muted text-sm leading-relaxed mb-4">
         {project.description}
       </p>
 
@@ -240,7 +240,7 @@ const ProjectCard = ({ project, index, deal, cardRef }) => {
         {project.tech.map((tech) => (
           <span
             key={tech}
-            className="rounded-full border border-nebula-light/25 bg-cosmic-muted px-2.5 py-1 text-xs font-mono text-star-dim"
+            className="rounded-full border border-line bg-paper-tint/60 px-2.5 py-1 text-xs font-mono text-ink-soft"
           >
             {tech}
           </span>
@@ -295,7 +295,7 @@ const Projects = () => {
   }, [cardRefs]);
 
   return (
-    <section id="projects" className="section-padding relative">
+    <section id="projects" className="section-padding relative border-t border-line/70">
       <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -304,10 +304,10 @@ const Projects = () => {
           transition={{ duration: 0.8 }}
           className="mb-12 md:mb-14"
         >
-          <h2 className="font-display text-4xl md:text-5xl mb-4 text-star-white">
+          <h2 className="mb-4 font-display text-[2rem] text-ink md:text-[2.6rem]">
             Projects
           </h2>
-          <p className="text-star-muted text-lg max-w-2xl">
+          <p className="text-ink-muted text-lg max-w-2xl">
             Things I&apos;ve built. Designed for utility, crafted for real workflows.
           </p>
         </motion.div>
@@ -335,7 +335,7 @@ const Projects = () => {
             href="https://github.com/gaurishmehra"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-star-muted hover:text-rose-soft transition-colors font-mono text-sm"
+            className="inline-flex items-center gap-2 text-ink-muted hover:text-coffee transition-colors font-mono text-sm"
           >
             <Github size={16} />
             View more on GitHub

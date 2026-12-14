@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github, Twitter, MapPin, Clock3, Sparkles } from 'lucide-react';
+import { Github, Twitter, MapPin, Clock3 } from 'lucide-react';
 
 const Contact = () => {
   const socialLinks = [
@@ -9,7 +9,7 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="section-padding relative">
+    <section id="contact" className="section-padding relative border-t border-line/70">
       <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -18,10 +18,10 @@ const Contact = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-12 md:mb-14"
         >
-          <h2 className="font-display text-4xl md:text-5xl mb-4 text-star-white">
+          <h2 className="mb-4 font-display text-[2rem] text-ink md:text-[2.6rem]">
             Let&apos;s Connect
           </h2>
-          <p className="text-star-muted text-lg max-w-xl mx-auto">
+          <p className="text-ink-muted text-lg max-w-xl mx-auto">
             Open to internships, collaborations, and building meaningful products.
           </p>
         </motion.div>
@@ -32,33 +32,33 @@ const Contact = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="glass-card rounded-2xl p-6 md:p-8"
+            className="paper-card rounded-2xl p-6 md:p-8"
           >
-            <h3 className="font-display text-2xl text-star-white mb-5">Current Status</h3>
+            <h3 className="mb-5 font-display text-xl text-ink">Current Status</h3>
 
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-soft animate-pulse" />
-                <p className="text-star-dim text-base">Available for internships and project collaborations.</p>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-moss" />
+                <p className="text-ink-soft text-base">Available for internships and project collaborations.</p>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-lg bg-cosmic-muted text-rose-soft">
+                <div className="rounded-lg border border-line bg-paper-tint/50 p-3 text-coffee">
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-star-muted text-sm">Location</p>
-                  <p className="text-star-white">India</p>
+                  <p className="text-ink-muted text-sm">Location</p>
+                  <p className="text-ink">India</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-lg bg-cosmic-muted text-rose-soft">
+                <div className="rounded-lg border border-line bg-paper-tint/50 p-3 text-coffee">
                   <Clock3 size={18} />
                 </div>
                 <div>
-                  <p className="text-star-muted text-sm">Timezone</p>
-                  <p className="text-star-white">IST (UTC+5:30)</p>
+                  <p className="text-ink-muted text-sm">Timezone</p>
+                  <p className="text-ink">IST (UTC+5:30)</p>
                 </div>
               </div>
             </div>
@@ -69,14 +69,11 @@ const Contact = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="glass-card rounded-2xl p-6 md:p-8"
+            className="paper-card rounded-2xl p-6 md:p-8"
           >
-            <div className="flex items-center gap-2 mb-5">
-              <Sparkles size={16} className="text-rose-soft" />
-              <p className="font-mono text-sm uppercase tracking-[0.16em] text-rose-soft">Say Hi!</p>
-            </div>
+            <p className="mono-label mb-5">Say hi</p>
 
-            <p className="text-star-dim mb-6">
+            <p className="text-ink-soft mb-6">
               Drop a DM anywhere :)
             </p>
 
@@ -87,7 +84,7 @@ const Contact = () => {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-rose-soft/20 bg-cosmic-muted px-4 py-2 text-sm text-star-dim transition-colors hover:text-rose-soft hover:border-rose-soft/40"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-tint/50 px-4 py-2 text-sm text-ink-soft transition-colors hover:border-line-strong hover:text-coffee"
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   aria-label={label}

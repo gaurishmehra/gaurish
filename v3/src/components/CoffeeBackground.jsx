@@ -6,16 +6,14 @@ const isMobileDevice = typeof window !== 'undefined' && (
 );
 
 /**
- * FluidBackground
+ * CoffeeBackground
  *
- * Real-time GPU fluid simulation adapted from Pavel Dobryakov's
- * WebGL-Fluid-Simulation, styled as cosmic star dust and nebula gas.
- * The display shader uses noise-based grain and fbm cloud textures to
- * break up smooth liquid flow into particulate, wispy gas. Star dust
- * sparkles appear as fine-grain bright specks throughout the nebula.
- *
- * Palette: deep space purple → rose gas → cream star dust core.
- * Transparent where there is no dye, so the site's dark background shows through.
+ * A cup of coffee, mostly spilled. The cursor drags stain across the sheet and
+ * the marks dry out slowly, each one pulling a darker edge as it goes the way
+ * real coffee does. GPU fluid simulation adapted from Pavel Dobryakov's
+ * WebGL-Fluid-Simulation (MIT), tuned to liquid coffee and composited with
+ * multiply so it soaks into the paper instead of glowing over it. Transparent
+ * wherever no coffee has landed.
  */
 
 /* =========================================================================
@@ -65,21 +63,13 @@ const displayShaderSource = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 in highp vec2 vUv;
-in highp vec2 vL;
-in highp vec2 vR;
-in highp vec2 vT;
-in highp vec2 vB;
 uniform sampler2D uTexture;
 uniform vec2 texelSize;
-uniform float uTime;
+uniform float uDark;
 out highp vec4 pc_fragColor;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float hash2(vec2 p) {
-  return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453);
 }
 
 float noise(vec2 p) {
@@ -96,77 +86,47 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     v += a * noise(p);
-    p = p * 2.0 + vec2(100.0);
+    p = p * 2.0 + vec2(37.0);
     a *= 0.5;
   }
   return v;
 }
 
-vec3 starDustColor(float seed) {
-  // Website accent palette: rose, rose-deep, nebula-purple, nebula-light, star-white
-  float r = seed;
-  if (r < 0.25) return vec3(0.91, 0.71, 0.78);
-  if (r < 0.45) return vec3(0.77, 0.55, 0.62);
-  if (r < 0.65) return vec3(0.42, 0.35, 0.55);
-  if (r < 0.82) return vec3(0.65, 0.52, 0.72);
-  return vec3(0.88, 0.85, 0.94);
+vec3 coffeeRamp(float d) {
+  /* day: crema into caramel. night: the cup is mostly milk — foam into latte,
+     so the swirl reads creamy on the dark sheet instead of muddy */
+  vec3 crema   = mix(vec3(0.88, 0.74, 0.54), vec3(0.95, 0.90, 0.81), uDark);
+  vec3 caramel = mix(vec3(0.68, 0.49, 0.30), vec3(0.81, 0.70, 0.54), uDark);
+  return mix(crema, caramel, smoothstep(0.0, 0.55, d));
 }
 
 void main () {
   if (vUv.x < 0.0 || vUv.y < 0.0 || vUv.x > 1.0 || vUv.y > 1.0)
     return;
 
-  // Static star field — always visible, slowly drifting, no twinkle
-  vec2 starUV = vUv * vec2(80.0, 60.0) + uTime * 0.015;
-  vec2 starCell = floor(starUV);
-  vec2 starF = fract(starUV) - 0.5;
-  float starRand = hash(starCell);
-  float starBright = step(0.975, starRand);
-  float starDist = length(starF);
-  float star = starBright * smoothstep(0.10, 0.0, starDist);
-  vec3 starCol = starDustColor(hash2(starCell));
-  vec3 stars = star * starCol * 0.45;
-
-  vec3 dye = texture(uTexture, vUv).rgb;
-  float density = length(dye);
-
-  if (density < 0.005) {
-    pc_fragColor = vec4(stars, max(star * 0.5, 0.0));
+  float d = length(texture(uTexture, vUv).rgb);
+  if (d < 0.004) {
+    pc_fragColor = vec4(0.0);
     return;
   }
 
-  float t = uTime;
+  /* paper tooth: the same stain never soaks in evenly */
+  float grain = fbm(vUv * 120.0);
+  float soaked = d * (0.86 + grain * 0.30);
 
-  // Star dust within the gas — sparse, multi-colored
-  float dust = noise(vUv * 700.0 + density * 10.0);
-  float dustSharp = pow(dust, 30.0) * 0.4;
+  /* a soft ring, no hard edge: this should read as milk, not scum */
+  float ring = smoothstep(0.03, 0.11, d) * (1.0 - smoothstep(0.13, 0.26, d));
 
-  float glow = noise(vUv * 250.0 + density * 8.0);
-  float dustSoft = pow(glow, 11.0) * 0.15;
+  vec3 color = coffeeRamp(soaked) * (1.0 - ring * 0.14);
+  /* day: a stain soaks in, stays thin. night: milk poured on the dark roast —
+     the swirl composites on top, so the alpha runs much higher and the cream
+     actually reads light against the sheet */
+  float alpha = mix(clamp(soaked * 0.62, 0.0, 0.42), clamp(soaked * 0.95, 0.0, 0.78), uDark);
 
-  float twinkle = 0.7 + 0.3 * sin(t * 2.0 + dust * 25.0);
-
-  float cloud = fbm(vUv * 50.0 + density * 8.0);
-
-  vec3 nebula  = vec3(0.30, 0.24, 0.44);
-  vec3 rose    = vec3(0.80, 0.56, 0.66);
-
-  float t_d = smoothstep(0.0, 0.7, density);
-  vec3 gasColor = mix(nebula, rose, t_d);
-
-  vec3 dustColor = starDustColor(hash(floor(vUv * 500.0)));
-  float sparkTotal = dustSharp * twinkle + dustSoft;
-
-  vec3 color = gasColor * (0.55 + cloud * 0.55);
-  color += dustColor * sparkTotal;
-  color += stars * 0.3;
-
-  float emission = smoothstep(0.0, 0.8, density);
-
-  float a = clamp(density * 1.6 + sparkTotal * 0.3 + star * 0.12, 0.0, 0.85);
-  pc_fragColor = vec4(color * emission, a);
+  /* premultiplied, so the canvas composites as pigment rather than paint */
+  pc_fragColor = vec4(color * alpha, alpha);
 }`;
 
 const splatShader = `#version 300 es
@@ -393,36 +353,36 @@ class Program {
 }
 
 /* =========================================================================
- * CONFIG  — tuned for cosmic star dust and nebula gas:
- * wider splats (diffuse clouds), faster velocity decay (gas disperses),
- * gentler curl (soft swirls, not liquid eddies).
+ * CONFIG — tuned for coffee, not gas:
+ * wide splats (a drop spreads), slow dye decay (stains dry, they do not
+ * vanish), and a heavy drag so the liquid feels syrupy instead of airy.
  * ========================================================================= */
 
 const config = {
-  SIM_RESOLUTION: isMobileDevice ? 96 : 160,
+  SIM_RESOLUTION: isMobileDevice ? 96 : 144,
   DYE_RESOLUTION: isMobileDevice ? 512 : 1024,
-  DENSITY_DISSIPATION: 0.50,   // lingers visibly but doesn't pile up
-  VELOCITY_DISSIPATION: 0.22,
+  DENSITY_DISSIPATION: 0.42,
+  VELOCITY_DISSIPATION: 0.50,
   PRESSURE: 0.80,
-  PRESSURE_ITERATIONS: isMobileDevice ? 12 : 20,
-  CURL: 12,
-  SPLAT_RADIUS: 0.18,          // smaller brush
-  SPLAT_FORCE: 1800,           // lighter touch — cursor leaves a trace, not a blob
+  PRESSURE_ITERATIONS: isMobileDevice ? 12 : 18,
+  CURL: 22,
+  SPLAT_RADIUS: 0.22,
+  SPLAT_FORCE: 1500,
 };
 
-// Cosmic dust palette — intentionally bright; DYE_DARKEN + reservoir brightness
-// multiply these down to the final visible level.
+// Crema, caramel, roast, espresso, foam. The display shader reads density and
+// ramps its own pigment, so these mostly set how much dye each splat carries.
 const PALETTE = [
-  { r: 0.91, g: 0.71, b: 0.78 }, // rose soft
-  { r: 0.77, g: 0.55, b: 0.62 }, // rose deep
-  { r: 0.55, g: 0.42, b: 0.68 }, // nebula violet
-  { r: 0.40, g: 0.32, b: 0.62 }, // deep purple
-  { r: 0.88, g: 0.85, b: 0.94 }, // starlight
+  { r: 0.98, g: 0.80, b: 0.56 },
+  { r: 0.88, g: 0.63, b: 0.38 },
+  { r: 0.72, g: 0.46, b: 0.26 },
+  { r: 0.58, g: 0.34, b: 0.18 },
+  { r: 0.96, g: 0.90, b: 0.78 },
 ];
-const DYE_DARKEN = 0.35;
+const DYE_DARKEN = 0.30;
 
-// Sample a palette color with small per-channel jitter so every splat isn't
-// identical, but the whole field stays tonally cohesive and on-brand.
+// Sample a palette colour with small per-channel jitter so every splat isn't
+// identical, but the whole field stays the same shade of brown.
 function generateColor() {
   const base = PALETTE[Math.floor(Math.random() * PALETTE.length)];
   const jitter = () => 1.0 + (Math.random() - 0.5) * 0.22;
@@ -437,7 +397,7 @@ function generateColor() {
  * COMPONENT
  * ========================================================================= */
 
-const FluidBackground = () => {
+const CoffeeBackground = () => {
   const reduceMotion = useReducedMotion();
   const canvasRef = useRef(null);
   const [showHint, setShowHint] = useState(false);
@@ -454,7 +414,7 @@ const FluidBackground = () => {
       gl = canvas.getContext('webgl', params) || canvas.getContext('experimental-webgl', params);
     }
     if (!gl) {
-      console.error('[FluidBackground] WebGL not available');
+      console.error('[CoffeeBackground] WebGL not available');
       return null;
     }
 
@@ -769,8 +729,14 @@ const FluidBackground = () => {
     }
 
     function render(target) {
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.enable(gl.BLEND);
+      if (target == null) {
+        /* straight to the canvas: replace, never accumulate, or the stain
+           would keep darkening every frame it is drawn */
+        gl.disable(gl.BLEND);
+      } else {
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.enable(gl.BLEND);
+      }
       drawDisplay(target);
     }
 
@@ -778,6 +744,8 @@ const FluidBackground = () => {
       const width = target == null ? gl.drawingBufferWidth : target.width;
       const height = target == null ? gl.drawingBufferHeight : target.height;
       programs.display.bind();
+      if (programs.display.uniforms.uDark)
+        gl.uniform1f(programs.display.uniforms.uDark, document.documentElement.dataset.theme === 'dark' ? 1.0 : 0.0);
       gl.uniform2f(programs.display.uniforms.texelSize, 1.0 / width, 1.0 / height);
       gl.uniform1i(programs.display.uniforms.uTexture, dye.read.attach(0));
       if (programs.display.uniforms.uTime)
@@ -905,53 +873,45 @@ const FluidBackground = () => {
   }, [reduceMotion]);
 
   useEffect(() => {
-    const showTimer = setTimeout(() => setShowHint(true), 1500);
-    if (isMobile) {
-      const hideTimer = setTimeout(() => setShowHint(false), 12000);
-      return () => { clearTimeout(showTimer); clearTimeout(hideTimer); };
-    }
+    if (isMobile) return undefined;
+    const pending = () => document.documentElement.dataset.reveal === 'pending';
+    const showTimer = setTimeout(() => {
+      if (!pending()) setShowHint(true);
+    }, 2600);
+    const hideTimer = setTimeout(() => setShowHint(false), 11000);
     let moves = 0;
     const dismiss = () => {
-      moves++;
+      moves += 1;
       if (moves >= 2) setShowHint(false);
     };
     window.addEventListener('mousemove', dismiss);
+    window.addEventListener('reveal:settled', dismiss);
     return () => {
       clearTimeout(showTimer);
+      clearTimeout(hideTimer);
       window.removeEventListener('mousemove', dismiss);
+      window.removeEventListener('reveal:settled', dismiss);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <>
       <canvas
         ref={canvasRef}
-        className="pointer-events-none fixed inset-0 z-0"
+        className="coffee-canvas pointer-events-none fixed inset-0 z-0"
         style={{ width: '100vw', height: '100vh' }}
         aria-hidden="true"
       />
-      {showHint && (
+      {showHint && !isMobile && (
         <div
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full pointer-events-none"
-          style={{
-            zIndex: 2147483647,
-            background: 'rgba(15, 15, 20, 0.6)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            border: '1px solid rgba(232, 180, 200, 0.25)',
-            boxShadow: '0 0 20px rgba(232, 180, 200, 0.1), 0 0 40px rgba(107, 90, 125, 0.08)',
-            color: 'var(--color-star-white)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.82rem',
-            letterSpacing: '0.04em',
-            animation: 'hintPulse 2.5s ease-in-out infinite',
-          }}
+          className="pointer-events-none fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full border border-line bg-paper-card/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted"
+          style={{ backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}
         >
-          {isMobile ? 'Best viewed on desktop btw' : 'Move your cursor and see the magic ✦'}
+          Move the cursor, spill the coffee
         </div>
       )}
     </>
   );
 };
 
-export default FluidBackground;
+export default CoffeeBackground;

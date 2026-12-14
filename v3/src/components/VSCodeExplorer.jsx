@@ -153,11 +153,11 @@ const VSCodeExplorer = ({ onClose }) => {
       return (
         <div style={{ marginLeft: `${level * 12}px` }}>
           <div
-            className="flex items-center gap-1 py-1 px-2 hover:bg-nebula-deep/30 rounded cursor-pointer text-star-dim hover:text-star-white transition-colors"
+            className="flex items-center gap-1 py-1 px-2 hover:bg-paper-sunk/30 rounded cursor-pointer text-ink-soft hover:text-ink transition-colors"
             onClick={() => toggleFolder(item.path)}
           >
             {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            <Folder size={14} className="text-rose-soft" />
+            <Folder size={14} className="text-coffee" />
             <span className="text-sm">{item.name}</span>
           </div>
           {isExpanded && expandedFolders[item.path] && (
@@ -179,7 +179,7 @@ const VSCodeExplorer = ({ onClose }) => {
     return (
       <div
         className={`flex items-center gap-2 py-1 px-2 rounded cursor-pointer transition-colors ${
-          isSelected ? 'bg-nebula-deep/50 text-star-white' : 'text-star-dim hover:text-star-white hover:bg-nebula-deep/30'
+          isSelected ? 'bg-paper-sunk/50 text-ink' : 'text-ink-soft hover:text-ink hover:bg-paper-sunk/30'
         }`}
         style={{ marginLeft: `${level * 12}px` }}
         onClick={() => fetchFileContent(item.path, item.name)}
@@ -197,7 +197,7 @@ const VSCodeExplorer = ({ onClose }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-cosmic-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-paper/80 backdrop-blur-sm"
       onClick={onClose}
     >
       <motion.div
@@ -205,10 +205,10 @@ const VSCodeExplorer = ({ onClose }) => {
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="w-full max-w-6xl h-[85vh] glass-card rounded-xl overflow-hidden border border-rose-soft/10"
+        className="w-full max-w-6xl h-[85vh] paper-card rounded-xl overflow-hidden border border-coffee/10"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-rose-soft/10 bg-cosmic-darker/50">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-coffee/10 bg-paper-warm/50">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-3 h-3 rounded-full bg-red-500/80 cursor-pointer hover:bg-red-400" onClick={onClose} />
@@ -217,7 +217,7 @@ const VSCodeExplorer = ({ onClose }) => {
             </div>
           </div>
           
-          <div className="text-sm font-mono text-star-muted">
+          <div className="text-sm font-mono text-ink-muted">
             {currentFile ? `${currentFile.name} — ` : ''}{GITHUB_REPO.owner}/{GITHUB_REPO.repo}
           </div>
           
@@ -225,15 +225,15 @@ const VSCodeExplorer = ({ onClose }) => {
             {currentFile && (
               <button
                 onClick={copyToClipboard}
-                className="p-1.5 rounded hover:bg-nebula-deep/50 text-star-muted hover:text-star-white transition-colors"
+                className="p-1.5 rounded hover:bg-paper-sunk/50 text-ink-muted hover:text-ink transition-colors"
                 title="Copy to clipboard"
               >
-                <Copy size={16} className={copySuccess ? 'text-rose-soft' : ''} />
+                <Copy size={16} className={copySuccess ? 'text-coffee' : ''} />
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-nebula-deep/50 text-star-muted hover:text-star-white transition-colors"
+              className="p-1.5 rounded hover:bg-paper-sunk/50 text-ink-muted hover:text-ink transition-colors"
             >
               <X size={16} />
             </button>
@@ -241,21 +241,21 @@ const VSCodeExplorer = ({ onClose }) => {
         </div>
 
         <div className="flex h-[calc(100%-48px)]">
-          <div className="w-64 border-r border-rose-soft/10 bg-cosmic-darker/30 overflow-y-auto">
-            <div className="p-2 text-xs font-mono text-star-muted uppercase tracking-wider">
+          <div className="w-64 border-r border-coffee/10 bg-paper-warm/30 overflow-y-auto">
+            <div className="p-2 text-xs font-mono text-ink-muted uppercase tracking-wider">
               Explorer
             </div>
             <div className="p-2">
-              <div className="flex items-center gap-1 py-1 px-2 text-star-white font-medium">
+              <div className="flex items-center gap-1 py-1 px-2 text-ink font-medium">
                 <ChevronDown size={14} />
                 <span className="text-sm uppercase">{GITHUB_REPO.repo}</span>
               </div>
               {isLoading && explorerData.length === 0 ? (
                 <div className="flex items-center justify-center p-4">
-                  <RefreshCw size={16} className="animate-spin text-rose-soft" />
+                  <RefreshCw size={16} className="animate-spin text-coffee" />
                 </div>
               ) : fetchError && explorerData.length === 0 ? (
-                <div className="p-3 text-xs text-star-muted">
+                <div className="p-3 text-xs text-ink-muted">
                   {fetchError}
                 </div>
               ) : (
@@ -266,32 +266,32 @@ const VSCodeExplorer = ({ onClose }) => {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col overflow-hidden bg-cosmic-black/50">
+          <div className="flex-1 flex flex-col overflow-hidden bg-paper/50">
             {currentFile && (
-              <div className="px-4 py-2 border-b border-rose-soft/10 bg-cosmic-darker/30 flex items-center gap-2">
+              <div className="px-4 py-2 border-b border-coffee/10 bg-paper-warm/30 flex items-center gap-2">
                 {getFileIcon(currentFile.name)}
-                <span className="text-sm text-star-white">{currentFile.name}</span>
+                <span className="text-sm text-ink">{currentFile.name}</span>
               </div>
             )}
             
             <div className="flex-1 overflow-auto p-4 font-mono text-sm">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full">
-                  <RefreshCw size={24} className="animate-spin text-rose-soft" />
+                  <RefreshCw size={24} className="animate-spin text-coffee" />
                 </div>
               ) : currentFile ? (
                 <div className="flex">
-                  <div className="pr-4 text-right text-star-muted/50 select-none min-w-[40px]">
+                  <div className="pr-4 text-right text-ink-muted/50 select-none min-w-[40px]">
                     {lines.map((_, i) => (
                       <div key={i} className="leading-6">{i + 1}</div>
                     ))}
                   </div>
-                  <pre className="flex-1 text-star-dim leading-6 whitespace-pre-wrap break-all">
+                  <pre className="flex-1 text-ink-soft leading-6 whitespace-pre-wrap break-all">
                     {fileContent}
                   </pre>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center h-full text-star-muted">
+                <div className="flex flex-col items-center justify-center h-full text-ink-muted">
                   <Github size={48} className="mb-4 opacity-50" />
                   <p>Select a file to view its contents</p>
                   <p className="text-xs mt-1 opacity-50">{GITHUB_REPO.owner}/{GITHUB_REPO.repo}</p>
